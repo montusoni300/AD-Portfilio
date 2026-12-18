@@ -9,8 +9,7 @@ as a 1st-year B.Tech AI & Data Science student.
 | 2 | [Student Records](02-student-records) | Structs, STL, lambdas, file handling |
 | 3 | [Tic-Tac-Toe](03-tic-tac-toe) | 2D arrays, game logic |
 | 4 | [Data Structures from Scratch](04-data-structures) | Pointers, linked list, stack, queue, BST |
-| 5 | [Sorting Benchmark](05-sorting-benchmark) | Algorithms, time complexity, `<chrono>` |
-| 6 | [Library Management](06-library-management) | OOP, `std::map`, iterators |
+| 5 | [Library Management](06-library-management) | OOP, `std::map`, iterators |
 
 ## Build everything
 ```bash
