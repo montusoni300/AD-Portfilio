@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>MS Shop</title>
+<meta name="claude:search" content="MS Shop is a single-page online shop homepage styled like Flipkart. It has a blue header with search and cart, a category strip, a sale banner and a grid of product cards with prices, discounts and add to cart buttons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--blue:#2874f0;--yellow:#ffe500;--bg:#f1f3f6;--card:#fff;--ink:#212121;--mute:#878787;--green:#388e3c;--orange:#fb641b;--line:#e0e0e0;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121417;--card:#1d2127;--ink:#eceff1;--mute:#9aa4ad;--line:#333a42;--green:#66bb6a}}
+:root[data-theme="dark"]{--bg:#121417;--card:#1d2127;--ink:#eceff1;--mute:#9aa4ad;--line:#333a42;--green:#66bb6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-size:1.4rem;font-weight:700;font-style:italic;line-height:1}
+.logo small{display:block;font-size:.7rem;font-weight:400}
+.logo small b{color:var(--yellow)}
+.search{flex:1 1 240px;display:flex}
+.search input{flex:1;padding:10px 12px;border:0;border-radius:2px 0 0 2px;font:inherit;color:#212121}
+.search button{border:0;background:#fff;color:var(--blue);padding:0 14px;border-radius:0 2px 2px 0;cursor:pointer;font-weight:700}
+.cartbtn{background:#fff;color:var(--blue);border:0;border-radius:2px;padding:9px 16px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+nav{background:var(--card);display:flex;gap:6px;overflow-x:auto;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+nav button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;padding:6px 14px;cursor:pointer;border-bottom:3px solid transparent}
+nav button .ic{font-size:1.8rem}
+nav button[aria-pressed="true"]{color:var(--blue);border-bottom-color:var(--blue)}
+.banner{margin:12px;border-radius:2px;background:linear-gradient(100deg,#2874f0,#6a4df0 60%,#c04df0);color:#fff;padding:28px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.banner h1{margin:0;font-size:1.8rem}
+.banner p{margin:6px 0 0}
+.banner .big{font-size:3rem}
+.wrap{padding:0 12px 30px}
+.wrap h2{margin:16px 4px 10px;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.p{background:var(--card);padding:14px;display:flex;flex-direction:column;gap:4px}
+.p .img{height:130px;display:grid;place-items:center;font-size:4rem;background:var(--bg);border-radius:2px;margin-bottom:6px}
+.p .n{font-weight:600}
+.p .r{font-size:.8rem;color:#fff;background:var(--green);align-self:flex-start;padding:1px 6px;border-radius:3px}
+.p .pr{font-weight:700;font-size:1.05rem}
+.p .pr s{color:var(--mute);font-weight:400;font-size:.85rem;margin:0 4px}
+.p .pr span{color:var(--green);font-size:.85rem}
+.p button{margin-top:auto;border:0;background:var(--orange);color:#fff;padding:9px;font:inherit;font-weight:700;cursor:pointer;border-radius:2px}
+.none{padding:30px;text-align:center;color:var(--mute);background:var(--card)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#212121;color:#fff;padding:10px 18px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+footer{text-align:center;color:var(--mute);padding:20px 12px 30px;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MS Shop<small>Explore <b>Plus</b></small></div>
+  <div class="search">
+    <input id="q" placeholder="Products search karo" aria-label="Search products">
+    <button id="sb" aria-label="Search">Search</button>
+  </div>
+  <button class="cartbtn" id="cart">Cart (<span id="cnt">0</span>)</button>
+</header>
+
+<nav id="cats" aria-label="Categories"></nav>
+
+<div class="banner">
+  <div><h1>Big Sale Live</h1><p>Mobiles, electronics aur fashion par 70% tak ki chhoot</p></div>
+  <div class="big">🛍️</div>
+</div>
+
+<div class="wrap">
+  <h2 id="ht">Aapke liye best deals</h2>
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>MS Shop - Sasta, achha aur bharosemand</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const cats=[["Sab","🏬"],["Mobiles","📱"],["Fashion","👕"],["Electronics","🎧"],["Home","🛋️"],["Beauty","💄"]];
+const items=[
+["Smartphone 5G 128GB","Mobiles","📱",14999,19999,"4.4"],
+["Budget Phone 64GB","Mobiles","📲",8499,10999,"4.1"],
+["Men's Cotton T-Shirt","Fashion","👕",399,999,"4.2"],
+["Women's Kurti","Fashion","👗",549,1299,"4.3"],
+["Running Shoes","Fashion","👟",1199,2499,"4.5"],
+["Wireless Earbuds","Electronics","🎧",1299,3499,"4.0"],
+["Smart Watch","Electronics","⌚",1799,4999,"4.2"],
+["Bluetooth Speaker","Electronics","🔊",999,2499,"4.3"],
+["Table Lamp","Home","💡",449,899,"4.1"],
+["Study Chair","Home","🪑",2999,5999,"4.4"],
+["Lipstick Combo","Beauty","💄",299,699,"4.2"],
+["Face Wash","Beauty","🧴",149,299,"4.0"]];
+let cat="Sab",count=0;
+const $=id=>document.getElementById(id);
+const fmt=n=>"₹"+n.toLocaleString("en-IN");
+
+cats.forEach(([n,i])=>{
+  const b=document.createElement("button");
+  b.setAttribute("aria-pressed",n===cat);
+  b.innerHTML='<span class="ic">'+i+'</span>'+n;
+  b.onclick=()=>{cat=n;[...$("cats").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+  $("cats").append(b);
+});
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1600)}
+
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const list=items.filter(p=>(cat==="Sab"||p[1]===cat)&&p[0].toLowerCase().includes(q));
+  $("ht").textContent=cat==="Sab"?"Aapke liye best deals":cat;
+  const g=$("grid");g.innerHTML="";
+  if(!list.length){g.innerHTML='<div class="none">Koi product nahi mila. Dusra naam ya category try karo.</div>';return}
+  list.forEach(p=>{
+    const off=Math.round((1-p[3]/p[4])*100);
+    const d=document.createElement("div");d.className="p";
+    d.innerHTML='<div class="img">'+p[2]+'</div><div class="n">'+p[0]+'</div><div><span class="r">'+p[5]+' ★</span></div><div class="pr">'+fmt(p[3])+'<s>'+fmt(p[4])+'</s><span>'+off+'% off</span></div>';
+    const b=document.createElement("button");b.textContent="Cart me daalo";
+    b.onclick=()=>{count++;$("cnt").textContent=count;toast(p[0]+" cart me add ho gaya")};
+    d.append(b);g.append(d);
+  });
+}
+$("q").oninput=render;$("sb").onclick=render;
+$("cart").onclick=()=>toast(count?count+" item cart me hain":"Cart abhi khali hai");
+render();
+</script>
+</body>
+</html>
