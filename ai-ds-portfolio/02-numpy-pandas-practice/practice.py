@@ -1,22 +1,29 @@
-"""NumPy and Pandas fundamentals with small worked examples."""
 import numpy as np
 import pandas as pd
 
-# ---------- NumPy ----------
-a = np.arange(1, 13).reshape(3, 4)
-print("Array:\n", a)
-print("Row sums:", a.sum(axis=1))
-print("Column means:", a.mean(axis=0))
-print("Elements > 6:", a[a > 6])
+# ---------- NumPy (numbers ki list) ----------
+nums = np.array([10, 20, 30, 40, 50])
 
-# ---------- Pandas ----------
-df = pd.DataFrame({
-    "name": ["Aman", "Riya", "Kabir", "Sneha", "Dev", "Isha"],
-    "branch": ["AI-DS", "AI-DS", "CSE", "CSE", "AI-DS", "IT"],
-    "marks": [82, 91, 67, 74, 88, 79],
-})
-print("\nDataFrame:\n", df)
-print("\nAverage marks by branch:\n", df.groupby("branch")["marks"].mean())
-print("\nTop 3 students:\n", df.sort_values("marks", ascending=False).head(3))
-df["grade"] = pd.cut(df["marks"], [0, 70, 85, 100], labels=["C", "B", "A"])
-print("\nWith grades:\n", df)
+print("Numbers:", nums)
+print("Total:", nums.sum())
+print("Average:", nums.mean())
+print("30 se bade:", nums[nums > 30])
+
+# ---------- Pandas (table banana) ----------
+data = {
+    "name":  ["Aman", "Riya", "Kabir", "Sneha"],
+    "marks": [82, 91, 67, 74],
+}
+df = pd.DataFrame(data)
+
+print("\nTable:")
+print(df)
+
+# Sabse zyada marks wala student
+print("\nTopper:")
+print(df[df["marks"] == df["marks"].max()])
+
+# Naya column: pass ya fail
+df["result"] = df["marks"].apply(lambda m: "Pass" if m >= 70 else "Fail")
+print("\nResult ke saath:")
+print(df)
